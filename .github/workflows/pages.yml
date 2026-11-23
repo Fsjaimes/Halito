@@ -1,0 +1,139 @@
+# Publica Hálito como sitio estático en GitHub Pages y lo mantiene al día.
+#
+# Cada día: restaura la última copia de la base (guardada en la release «datos»), pide a los
+# portales solo lo nuevo, recalcula los episodios, guarda la copia actualizada, exporta los datos
+# a JSON y publica la web con ellos. Sin servidor y sin costo.
+#
+# Antes de la primera ejecución hay que subir la copia inicial; ver docs/despliegue.md.
+name: Publicar en GitHub Pages
+
+on:
+  schedule:
+    - cron: "30 11 * * *" # 6:30 a. m. en Colombia
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write # actualizar la copia de la base en la release
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  DATA_RELEASE: datos
+  DUMP: data/halito.dump
+  HALITO_DB_HOST: localhost
+  HALITO_DB_PORT: 5432
+  HALITO_DB_USER: halito
+  HALITO_DB_PASSWORD: halito_ci
+  HALITO_DB_NAME: halito
+  HALITO_SOCRATA_APP_TOKEN: ${{ secrets.HALITO_SOCRATA_APP_TOKEN }}
+  # Imagen fija: la copia de la base solo se restaura con la misma versión de TimescaleDB
+  # (2.32.0) con que se creó. Si se cambia, hay que regenerar la copia.
+  DB_IMAGE: timescale/timescaledb-ha:pg16@sha256:5d1a6980aa255b5035e24e0de6808c134bf2bf19cf551571acbd092ad38a4b8d
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Levantar PostgreSQL con TimescaleDB y PostGIS
+        run: |
+          docker run -d --name db -p 5432:5432 \
+            -e POSTGRES_USER=$HALITO_DB_USER -e POSTGRES_PASSWORD=$HALITO_DB_PASSWORD \
+            -e POSTGRES_DB=$HALITO_DB_NAME "$DB_IMAGE"
+          for _ in $(seq 60); do
+            docker exec db pg_isready -U $HALITO_DB_USER -d $HALITO_DB_NAME && exit 0
+            sleep 2
+          done
+          exit 1
+
+      - name: Descargar la última copia de la base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data
+          if ! gh release download "$DATA_RELEASE" --pattern halito.dump --dir data; then
+            echo "::error::No existe la copia de la base en la release «$DATA_RELEASE». Súbela siguiendo docs/despliegue.md."
+            exit 1
+          fi
+
+      - name: Restaurar la copia
+        run: |
+          docker exec db psql -v ON_ERROR_STOP=1 -U $HALITO_DB_USER -d $HALITO_DB_NAME -q -c \
+            "CREATE EXTENSION IF NOT EXISTS timescaledb; SELECT timescaledb_pre_restore();"
+          docker exec -i db pg_restore -U $HALITO_DB_USER -d $HALITO_DB_NAME --no-owner --exit-on-error < "$DUMP"
+          docker exec db psql -U $HALITO_DB_USER -d $HALITO_DB_NAME -q -c "SELECT timescaledb_post_restore();"
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Preparar el backend
+        working-directory: backend
+        run: |
+          uv sync --locked --no-dev
+          uv run alembic upgrade head
+
+      # Si un portal falla, se publica con los datos que ya había y mañana se reintenta.
+      - name: Ingerir estaciones
+        working-directory: backend
+        continue-on-error: true
+        run: |
+          uv run halito sync-stations
+          uv run halito ingest-cdmb
+          uv run halito ingest-ideam --workers 2
+
+      - name: Ingerir calor del suelo
+        working-directory: backend
+        continue-on-error: true
+        run: uv run halito ingest-landsat
+
+      - name: Detectar episodios
+        working-directory: backend
+        run: uv run halito detect-episodes
+
+      - name: Guardar la copia actualizada
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          docker exec db pg_dump -U $HALITO_DB_USER -d $HALITO_DB_NAME --format=custom --no-owner > "$DUMP"
+          gh release upload "$DATA_RELEASE" "$DUMP" --clobber
+
+      - name: Exportar los datos a JSON
+        working-directory: backend
+        run: uv run halito export ../web/public/data
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Compilar la web
+        working-directory: web
+        run: |
+          npm ci
+          npm run build:static -- --base=/${{ github.event.repository.name }}/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
