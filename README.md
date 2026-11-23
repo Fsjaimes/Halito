@@ -97,7 +97,8 @@ El nombre viene de *hálito*: aliento, el aire que se respira.
 |---|---|
 | Docker y Docker Compose | Todo el sistema en contenedores, igual en local y en el servidor |
 | [Caddy](https://caddyserver.com) 2.10 | Sirve la web, reenvía `/api` a la API y obtiene el certificado HTTPS solo |
-| GitHub Actions | Lint, tipos, tests contra una base real y construcción de las imágenes |
+| GitHub Actions | Lint, tipos, tests contra una base real y construcción de las imágenes; publicación diaria en GitHub Pages |
+| GitHub Pages | Sitio estático gratuito con los datos exportados a JSON |
 
 ## Cómo está hecho
 
@@ -187,7 +188,13 @@ make web       # en otra terminal: http://localhost:5173
 Un token de aplicación de datos.gov.co en `HALITO_SOCRATA_APP_TOKEN` evita los límites del uso
 anónimo.
 
-Para publicarlo en un servidor, ver [docs/despliegue.md](docs/despliegue.md).
+## Publicarlo
+
+Hálito se puede publicar **gratis en GitHub Pages**: un flujo diario de GitHub Actions restaura
+la base en un contenedor temporal, pide los datos nuevos, recalcula los episodios y publica la
+web con los datos exportados a JSON (`halito export`). También hay un despliegue con Docker
+Compose para un servidor propio. Los pasos de ambos están en
+[docs/despliegue.md](docs/despliegue.md).
 
 ## Estructura
 
@@ -198,6 +205,7 @@ backend/
     quality/       limpieza y agregación horaria
     analysis/      detección de episodios
     api/           FastAPI
+    export.py      exportación a JSON para el sitio estático
     cli.py         comandos (uv run halito --help)
   migrations/      Alembic, en SQL explícito
   tests/

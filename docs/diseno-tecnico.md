@@ -1,6 +1,6 @@
 # Hálito — el calor y el aire de Bucaramanga
 
-Diseño técnico · v0.6 · 22-nov-2026
+Diseño técnico · v0.7 · 22-nov-2026
 
 > Hálito: aliento, vapor que se exhala. El proyecto es una herramienta de **análisis de episodios** de calor y
 > contaminación sobre un mapa 3D del área metropolitana (Bucaramanga, Floridablanca, Girón,
@@ -193,7 +193,7 @@ en hora local.
 | Front | Vue 3 + Vite + TypeScript | Lo dominas; el foco del proyecto está en los datos |
 | Mapa | MapLibre GL JS 5 (relieve 3D, cielo, niebla) + `h3-js` | 3D sin claves de pago. Las estaciones son marcadores nativos y los hexágonos de calor una capa de relleno nativa: ambos se pliegan solos sobre el relieve, cosa que deck.gl no hace. MapLibre 6 se descartó por ahora: su worker no arranca bajo Vite |
 | Gráficas | SVG propio | La línea de tiempo es la gráfica de la semana (168 puntos por estación); no hace falta una librería |
-| Despliegue | Docker Compose en un servidor: Caddy (HTTPS automático) sirve la web y reenvía `/api` a la API | Un solo origen, sin CORS; ver [despliegue.md](despliegue.md) |
+| Despliegue | GitHub Pages con un flujo diario de Actions que exporta los datos a JSON (gratis); o Docker Compose con Caddy en un servidor propio | Hálito solo muestra datos ya calculados, así que puede ser un sitio estático; ver [despliegue.md](despliegue.md) |
 
 Se elige Python en lugar de PHP/Laravel para el backend a propósito: el proyecto apunta a un
 perfil de data y ese ecosistema (Polars, Dagster, rasterio) es el que se espera ver.
@@ -432,7 +432,7 @@ el aire y el relieve como protagonista con iluminación y niebla atmosférica. M
 | 2. MVP visual | API de estaciones y frames, mapa 3D con estaciones y línea de tiempo | Reproducir una semana cualquiera sobre el relieve |
 | 3. Calor satelital | Pipeline Landsat → H3, capa de anomalía, detalle por celda | Mapa de islas de calor por temporada |
 | 4. Episodios | Detección automática, panel de episodio, eventos clave, transecto | Abrir un episodio y que la interfaz lo cuente sola |
-| 5. Publicación | Imágenes Docker, compose de producción, copia de datos, README como caso de estudio con capturas | Falta elegir servidor y dominio para el enlace público; el video queda opcional |
+| 5. Publicación | Imágenes Docker, compose de producción, copia de datos, README como caso de estudio con capturas y publicación gratuita en GitHub Pages | Falta activar Pages y subir la copia inicial; el video queda opcional |
 
 La fase 2 es la primera que se ve; conviene llegar a ella pronto y pulir después.
 
