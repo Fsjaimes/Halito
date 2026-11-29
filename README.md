@@ -2,7 +2,7 @@
 
 **El calor y el aire de Bucaramanga, hora a hora, sobre el relieve.**
 
-**[Ver la demo](https://halito.pages.dev)**: la misma interfaz, con datos hasta noviembre de 2026.
+**[Ver la demo](https://halito-60e.pages.dev)**: la misma interfaz, con datos hasta el 28 de noviembre de 2026.
 
 ![Mapa 3D del área metropolitana de Bucaramanga con el calor del suelo por hexágonos, las estaciones como plumas y la línea de tiempo de una semana](docs/img/halito-calor.jpg)
 
@@ -50,11 +50,11 @@ El nombre viene de *hálito*: aliento, el aire que se respira.
 
 | | |
 |---|---|
-| Observaciones horarias limpias | 1,48 millones (12 estaciones, ene-2024 → nov-2026) |
+| Observaciones horarias | 1,5 millones (12 estaciones, ene-2024 → nov-2026) |
 | Horas rechazadas por calidad | 90.880, guardadas con su valor crudo |
 | Imágenes Landsat procesadas | 248, de las que 140 sirven (el resto, nubes) |
 | Celdas de calor | 8.566 hexágonos H3, cada uno con 10 a 135 imágenes |
-| Episodios detectados | 148: 24 de calor, 4 de PM2.5, 2 de ozono y 118 aguaceros |
+| Episodios detectados | 157: 24 de calor, 4 de PM2.5, 2 de ozono y 127 aguaceros |
 | Tests | 62, unitarios y de integración contra PostgreSQL real |
 
 ## Tecnologías
@@ -220,3 +220,12 @@ web/
 docs/              diseño técnico, despliegue y capturas
 scripts/           copia de datos entre entornos y paquete de datos de la demo
 ```
+
+## Autoría y licencia
+
+Hálito es un proyecto personal de [fsjaimes](https://github.com/Fsjaimes): diseño, ingeniería de
+datos, backend e interfaz.
+
+© 2026 fsjaimes. **Todos los derechos reservados.** Puedes ver y estudiar el código en GitHub y
+usar la [demo](https://halito-60e.pages.dev), pero no copiarlo, desplegarlo ni presentarlo como
+propio sin permiso. Los detalles están en [LICENSE](LICENSE).

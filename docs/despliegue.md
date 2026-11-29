@@ -45,8 +45,11 @@ sitio (Hálito usa unos 430).
    `data/halito-demo-data.tar.gz` → desmarca *Set as the latest release* → *Publish release*.
 
 3. **Crear el proyecto en Cloudflare.** Con una cuenta gratuita en
-   [dash.cloudflare.com](https://dash.cloudflare.com): *Workers & Pages* → *Create* → pestaña
-   *Pages* → *Connect to Git* → autoriza GitHub y elige el repositorio `Halito`.
+   [dash.cloudflare.com](https://dash.cloudflare.com): *Workers & Pages* → *Create*. Cloudflare
+   ofrece primero un *Worker*: no es lo que se busca. Baja hasta «Need to use the legacy Pages
+   workflow? **Continue to Pages**» → *Import an existing Git repository* → autoriza GitHub y
+   elige el repositorio `Halito`. El formulario correcto pide «Build output directory» y no tiene
+   «Deploy command».
 
 4. **Configurar la compilación** con estos valores:
 
@@ -60,8 +63,9 @@ sitio (Hálito usa unos 430).
 
    La versión de Node la toma de `web/.node-version`.
 
-5. **Save and Deploy.** En unos minutos el sitio queda en `https://<nombre-del-proyecto>.pages.dev`.
-   Pon ese enlace en el README y en tu portafolio.
+5. **Save and Deploy.** En unos minutos el sitio queda en `https://<nombre-del-proyecto>.pages.dev`
+   (la demo actual está en https://halito-60e.pages.dev). Pon ese enlace en el README y en tu
+   portafolio.
 
 Cada push a `main` vuelve a publicar la demo.
 
