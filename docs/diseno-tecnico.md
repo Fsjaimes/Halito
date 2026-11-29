@@ -334,8 +334,8 @@ más alto como referencia. La detección se recalcula completa tras cada ingesta
 - Severidad: PM2.5 según el índice de calidad del aire («Dañina para grupos sensibles» hasta
   55,4 µg/m³, «Dañina» desde 55,5); aguacero «Fuerte» o «Muy fuerte» (≥ 40 mm/h); calor «Corta»
   o «Larga» (≥ 5 días).
-- Resultado con los datos de 2024 → nov-2026: **148 episodios** (24 de calor, 4 de PM2.5 en
-  marzo y abril de 2024, 2 de ozono y 118 aguaceros, 31 de ellos de 40 mm/h o más).
+- Resultado con los datos de ene-2024 → 28-nov-2026: **157 episodios** (24 de calor, 4 de PM2.5
+  en marzo y abril de 2024, 2 de ozono y 127 aguaceros, 31 de ellos de 40 mm/h o más).
 - El resumen de cada episodio se arma con plantillas y sus números («El PM2.5 superó la norma de
   24 horas durante 18 horas. La media de 24 horas llegó a 38,8 µg/m³ en Centro Cultural…»).
 
