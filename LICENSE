@@ -1,0 +1,31 @@
+Copyright (c) 2026 fsjaimes (https://github.com/Fsjaimes)
+Todos los derechos reservados.
+
+El código fuente, la documentación, el diseño de la interfaz y las imágenes de este repositorio
+son obra de su autor y están protegidos por derechos de autor.
+
+Se permite ver y estudiar este repositorio en GitHub con fines personales o educativos, y usar la
+demo publicada en https://halito-60e.pages.dev.
+
+No se permite, sin autorización previa y por escrito del autor:
+
+- copiar, modificar, distribuir o publicar el código, total o parcialmente;
+- desplegar este proyecto, o uno derivado de él, en cualquier servicio;
+- presentar este proyecto, o partes de él, como obra propia, por ejemplo en un portafolio,
+  una hoja de vida o un proceso de selección.
+
+Esta licencia no cubre los datos de terceros que el proyecto consume (IDEAM y CDMB a través de
+datos.gov.co, imágenes Landsat, OpenStreetMap, OpenFreeMap y Mapzen), que se rigen por sus
+propios términos, ni las librerías de código abierto que usa, que conservan sus licencias.
+
+Para solicitar permisos, abre un issue en https://github.com/Fsjaimes/Halito.
+
+---
+
+Copyright (c) 2026 fsjaimes (https://github.com/Fsjaimes)
+All rights reserved.
+
+You may view and study this repository on GitHub for personal or educational purposes, and use
+the published demo. You may not copy, modify, distribute, deploy, or present this project or any
+part of it as your own work without the author's prior written permission. Third-party data and
+open-source dependencies remain under their own terms.

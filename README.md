@@ -220,3 +220,12 @@ web/
 docs/              diseño técnico, despliegue y capturas
 scripts/           copia de datos entre entornos y paquete de datos de la demo
 ```
+
+## Autoría y licencia
+
+Hálito es un proyecto personal de [fsjaimes](https://github.com/Fsjaimes): diseño, ingeniería de
+datos, backend e interfaz.
+
+© 2026 fsjaimes. **Todos los derechos reservados.** Puedes ver y estudiar el código en GitHub y
+usar la [demo](https://halito-60e.pages.dev), pero no copiarlo, desplegarlo ni presentarlo como
+propio sin permiso. Los detalles están en [LICENSE](LICENSE).
