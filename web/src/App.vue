@@ -15,6 +15,7 @@ import {
   type HeatSummary,
   type Station,
   type Variable,
+  STATIC_SITE,
 } from "./api";
 import MapView from "./components/MapView.vue";
 import Timeline from "./components/Timeline.vue";
@@ -25,6 +26,7 @@ import {
   formatDay,
   formatMoment,
   formatRange,
+  formatLongDay,
   formatSpan,
   localDay,
 } from "./dates";
@@ -40,6 +42,9 @@ import {
 } from "./scales";
 
 const DAYS = 7;
+
+/** En la demo estática: último día con datos, para decirle al visitante hasta dónde llegan. */
+const dataUntil = ref("");
 const SPEEDS = [1, 2, 4];
 const STEP_MS = 650;
 
@@ -197,7 +202,9 @@ async function loadFrames() {
     loading.value = false;
   } catch (cause) {
     if ((cause as Error).name === "AbortError") return;
-    error.value = "No se pudo cargar la semana. Comprueba que la API esté encendida (make api).";
+    error.value = STATIC_SITE
+      ? "No se pudo cargar la semana. Revisa tu conexión y vuelve a intentar."
+      : "No se pudo cargar la semana. Comprueba que la API esté encendida (make api).";
     loading.value = false;
   }
 }
@@ -286,9 +293,15 @@ async function boot() {
     // El calor de superficie es opcional: si aún no se ha calculado, el mapa funciona sin él.
     heatSummary.value = await fetchHeat().catch(() => null);
     episodes.value = await fetchEpisodes().catch(() => []);
+    if (STATIC_SITE) {
+      const lastDay = variables.value.reduce((last, v) => (v.last_day > last ? v.last_day : last), "");
+      dataUntil.value = lastDay ? formatLongDay(lastDay) : "";
+    }
     if (heatSummary.value?.periods.length) void loadHeat();
   } catch {
-    error.value = "No hay conexión con la API. Enciéndela con make api y vuelve a intentar.";
+    error.value = STATIC_SITE
+      ? "No se pudieron cargar los datos. Revisa tu conexión y vuelve a intentar."
+      : "No hay conexión con la API. Enciéndela con make api y vuelve a intentar.";
     loading.value = false;
   }
 }
@@ -500,6 +513,7 @@ onBeforeUnmount(() => {
       </span>
     </p>
     <p class="credits">
+      <template v-if="dataUntil">Demo con datos hasta el {{ dataUntil }}. </template>
       Datos del IDEAM y la CDMB en
       <a href="https://www.datos.gov.co" target="_blank" rel="noopener">datos.gov.co</a>. Mapa de
       <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, ©

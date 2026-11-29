@@ -1,12 +1,15 @@
 """Comandos de Hálito: ``uv run halito --help``."""
 
+import asyncio
 from collections import Counter
 from datetime import datetime
+from pathlib import Path
 from typing import Annotated
 
 import typer
 from sqlalchemy import text
 
+from halito import export as static_export
 from halito.analysis import episodes
 from halito.config import get_settings
 from halito.db.session import get_sync_engine
@@ -97,6 +100,18 @@ def detect_episodes() -> None:
         episodes.save(conn, found)
     counts = Counter(episode.kind for episode in found)
     typer.echo(f"{len(found)} episodios: " + ", ".join(f"{k} {n}" for k, n in counts.items()))
+
+
+@app.command()
+def export(
+    out: Annotated[Path, typer.Argument(help="Carpeta donde escribir los archivos JSON.")],
+    variable: Annotated[
+        list[str] | None, typer.Option(help="Limitar a estas variables (se puede repetir).")
+    ] = None,
+) -> None:
+    """Exporta los datos como archivos JSON para publicar Hálito como sitio estático."""
+    summary = asyncio.run(static_export.export(out, variables=variable, report=typer.echo))
+    typer.echo(f"{summary.files} archivos, {summary.bytes / 1_000_000:.1f} MB en {out}")
 
 
 QUALITY_SQL = """
