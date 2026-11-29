@@ -1,4 +1,4 @@
-.PHONY: up down migrate ingest heat report api web test lint format prod dump
+.PHONY: up down migrate ingest heat report api web test lint format prod dump demo-data
 
 up:        ## Levanta la base de datos y espera a que esté lista
 	docker compose up -d --wait
@@ -39,3 +39,6 @@ prod:      ## Levanta el despliegue completo (base, API y web detrás de Caddy)
 
 dump:      ## Copia la base de desarrollo a data/halito.dump para llevarla al servidor
 	scripts/copy-data.sh dump
+
+demo-data: ## Empaqueta los datos de la demo pública en data/halito-demo-data.tar.gz
+	scripts/demo-data.sh

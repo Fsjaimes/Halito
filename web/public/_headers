@@ -1,0 +1,8 @@
+# Cabeceras de Cloudflare Pages.
+# Los archivos de /assets llevan un hash en el nombre: nunca cambian.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Los datos de la demo cambian solo al volver a publicar.
+/data/*
+  Cache-Control: public, max-age=3600
