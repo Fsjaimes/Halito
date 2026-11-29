@@ -2,77 +2,99 @@
 
 Hay dos formas de publicarlo:
 
-| | GitHub Pages (gratis) | Servidor propio |
+| | Demo en Cloudflare Pages (gratis) | Servidor propio |
 |---|---|---|
 | Costo | 0 | Un servidor virtual (unos 5 USD al mes) |
-| Cómo funciona | Un flujo diario de GitHub Actions actualiza los datos y publica la web con archivos JSON | Docker Compose con la base, la API y la web siempre encendidas |
-| Datos al día | Una vez al día | Cuando corre la tarea de ingesta |
+| Qué se publica | La web con una foto de los datos en archivos JSON | La base, la API y la web siempre encendidas |
+| Datos al día | Hasta la fecha de la foto; se refresca cuando quieras | Cuando corre la tarea de ingesta |
 | Mantenimiento | Ninguno | Actualizar el servidor y sus copias de seguridad |
 
-Como Hálito solo muestra datos ya calculados, **GitHub Pages es la opción recomendada**.
+Para mostrar el proyecto en un portafolio, **la demo en Cloudflare Pages es la opción
+recomendada**: el visitante usa la misma interfaz, sin servidor y sin costo.
 
 ---
 
-## Opción gratuita: GitHub Pages
+## Demo gratuita en Cloudflare Pages
 
 ```
-GitHub Actions, cada día a las 6:30 a. m.
-  ├─ levanta PostgreSQL + TimescaleDB en un contenedor temporal
-  ├─ restaura la copia de la base guardada en la release «datos»
-  ├─ pide a los portales solo lo nuevo y recalcula los episodios
-  ├─ guarda la copia actualizada en la misma release
-  ├─ exporta los datos a JSON (halito export)
-  └─ publica la web y los JSON en GitHub Pages
+Tu equipo                          GitHub                     Cloudflare Pages
+make demo-data ──► .tar.gz ──► release «demo» ──► descarga ──► compila web/ ──► sitio
+(exporta la base a JSON)                             los datos   en modo estático
 ```
 
-El flujo está en [.github/workflows/pages.yml](../.github/workflows/pages.yml). La web compilada
-con `npm run build:static` lee los archivos de `data/` en lugar de llamar a la API.
+- `make demo-data` exporta la base de desarrollo a JSON (`halito export`) y lo comprime en
+  `data/halito-demo-data.tar.gz` (unos 4 MB).
+- Ese archivo vive en una release de GitHub, no en el código.
+- Cloudflare compila `web/` con `npm run build:demo`, que descarga el archivo, lo descomprime en
+  `public/data` y compila la web para que lea esos archivos en lugar de la API.
+- La página indica hasta qué día llegan los datos.
+
+Cloudflare Pages gratis: tráfico ilimitado, 500 compilaciones al mes y hasta 20.000 archivos por
+sitio (Hálito usa unos 430).
 
 ### Ponerlo en marcha (una sola vez)
 
-1. **Crear la copia inicial de la base**, en tu equipo y con la base de desarrollo encendida:
+1. **Empaquetar los datos**, en tu equipo y con la base de desarrollo encendida (`make up`):
 
    ```bash
-   scripts/copy-data.sh dump
+   make demo-data
    ```
 
-   Queda en `data/halito.dump` (unos 20 MB).
+2. **Subirlos a una release llamada `demo`.** En GitHub: *Releases* → *Draft a new release* →
+   en *Choose a tag* escribe `demo` y crea la etiqueta → título «Datos de la demo» → arrastra
+   `data/halito-demo-data.tar.gz` → desmarca *Set as the latest release* → *Publish release*.
 
-2. **Subirla a una release llamada `datos`.** En GitHub: *Releases* → *Draft a new release* →
-   en *Choose a tag* escribe `datos` y crea la etiqueta → título «Datos de Hálito» → arrastra
-   `data/halito.dump` → *Publish release*. Desmarca *Set as the latest release*: es solo un
-   almacén de datos.
+3. **Crear el proyecto en Cloudflare.** Con una cuenta gratuita en
+   [dash.cloudflare.com](https://dash.cloudflare.com): *Workers & Pages* → *Create* → pestaña
+   *Pages* → *Connect to Git* → autoriza GitHub y elige el repositorio `Halito`.
 
-3. **Activar Pages.** En *Settings* → *Pages* → *Source*, elige **GitHub Actions**.
+4. **Configurar la compilación** con estos valores:
 
-4. **(Recomendado) Añadir el token de datos.gov.co** en *Settings* → *Secrets and variables* →
-   *Actions* → *New repository secret*, con el nombre `HALITO_SOCRATA_APP_TOKEN`.
+   | Campo | Valor |
+   |---|---|
+   | Production branch | `main` |
+   | Framework preset | `None` |
+   | Build command | `npm run build:demo` |
+   | Build output directory | `dist` |
+   | Root directory (advanced) | `web` |
 
-5. **Ejecutar el flujo** desde *Actions* → *Publicar en GitHub Pages* → *Run workflow*. Tarda
-   unos minutos. Al terminar, el sitio queda en `https://<usuario>.github.io/<repositorio>/`.
+   La versión de Node la toma de `web/.node-version`.
 
-A partir de ahí se actualiza solo cada día. El flujo programado solo corre desde la rama por
-defecto del repositorio (`main`).
+5. **Save and Deploy.** En unos minutos el sitio queda en `https://<nombre-del-proyecto>.pages.dev`.
+   Pon ese enlace en el README y en tu portafolio.
+
+Cada push a `main` vuelve a publicar la demo.
+
+### Actualizar los datos de la demo
+
+Cuando quieras mostrar datos más recientes:
+
+```bash
+make up && make ingest      # trae lo nuevo de los portales
+make heat                   # opcional: imágenes Landsat nuevas
+make demo-data              # vuelve a empaquetar
+```
+
+Reemplaza el archivo en la release `demo` (edita la release, borra el anterior y sube el nuevo)
+y en Cloudflare, *Deployments* → *Retry deployment* sobre el último despliegue.
 
 ### Si algo falla
 
-- **«No existe la copia de la base en la release datos»**: falta el paso 2, o la release tiene
-  otro nombre.
-- **Un portal no respondió**: la ingesta sigue con las demás estaciones, el sitio se publica con
-  los datos que ya había y al día siguiente se reintenta.
-- **Cambiar la versión de TimescaleDB**: el flujo usa una imagen fijada (2.32.0) porque la copia
-  solo se restaura con la misma versión con que se creó. Si se cambia, hay que subir una copia
-  nueva hecha con esa versión.
+- **«No se pudieron descargar los datos de la demo (404)»**: falta la release `demo`, se llama
+  distinto o el archivo no se llama `halito-demo-data.tar.gz`.
+- **La página carga pero sin datos**: revisa que el *Root directory* sea `web` y el *Build output
+  directory* sea `dist`.
+- **Usar otro origen para los datos**: la variable de entorno `DEMO_DATA_URL` del proyecto en
+  Cloudflare reemplaza la dirección de la release.
 
 ### Probarlo en tu equipo
 
 ```bash
-cd backend && uv run halito export ../web/public/data
-cd ../web && npm run build:static -- --base=/Halito/
+make demo-data
+cd web && DEMO_DATA_URL=../data/halito-demo-data.tar.gz npm run build:demo
 ```
 
-`web/dist` queda igual a lo que se publica. Se puede servir con cualquier servidor estático en
-la ruta `/Halito/`.
+`web/dist` queda igual a lo que publica Cloudflare.
 
 ---
 

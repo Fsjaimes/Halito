@@ -2,6 +2,8 @@
 
 **El calor y el aire de Bucaramanga, hora a hora, sobre el relieve.**
 
+**[Ver la demo](https://halito.pages.dev)**: la misma interfaz, con datos hasta noviembre de 2026.
+
 ![Mapa 3D del área metropolitana de Bucaramanga con el calor del suelo por hexágonos, las estaciones como plumas y la línea de tiempo de una semana](docs/img/halito-calor.jpg)
 
 ## Qué es
@@ -97,8 +99,8 @@ El nombre viene de *hálito*: aliento, el aire que se respira.
 |---|---|
 | Docker y Docker Compose | Todo el sistema en contenedores, igual en local y en el servidor |
 | [Caddy](https://caddyserver.com) 2.10 | Sirve la web, reenvía `/api` a la API y obtiene el certificado HTTPS solo |
-| GitHub Actions | Lint, tipos, tests contra una base real y construcción de las imágenes; publicación diaria en GitHub Pages |
-| GitHub Pages | Sitio estático gratuito con los datos exportados a JSON |
+| GitHub Actions | Lint, tipos, tests contra una base real y construcción de las imágenes |
+| [Cloudflare Pages](https://pages.cloudflare.com) | Demo pública gratuita, con los datos exportados a JSON |
 
 ## Cómo está hecho
 
@@ -190,10 +192,10 @@ anónimo.
 
 ## Publicarlo
 
-Hálito se puede publicar **gratis en GitHub Pages**: un flujo diario de GitHub Actions restaura
-la base en un contenedor temporal, pide los datos nuevos, recalcula los episodios y publica la
-web con los datos exportados a JSON (`halito export`). También hay un despliegue con Docker
-Compose para un servidor propio. Los pasos de ambos están en
+La demo es la misma web compilada para leer los datos exportados a JSON (`halito export`) en
+lugar de la API, publicada gratis en **Cloudflare Pages**. `make demo-data` empaqueta los datos,
+que viven en una release de GitHub, y Cloudflare los descarga al compilar. También hay un
+despliegue con Docker Compose para un servidor propio. Los pasos de ambos están en
 [docs/despliegue.md](docs/despliegue.md).
 
 ## Estructura
@@ -205,7 +207,7 @@ backend/
     quality/       limpieza y agregación horaria
     analysis/      detección de episodios
     api/           FastAPI
-    export.py      exportación a JSON para el sitio estático
+    export.py      exportación a JSON para la demo estática
     cli.py         comandos (uv run halito --help)
   migrations/      Alembic, en SQL explícito
   tests/
@@ -216,5 +218,5 @@ web/
     scales.ts      nombre, unidad y rampa de color de cada variable
     mapStyle.ts    estilo propio del mapa base y del relieve
 docs/              diseño técnico, despliegue y capturas
-scripts/           copia de datos entre entornos
+scripts/           copia de datos entre entornos y paquete de datos de la demo
 ```
