@@ -54,3 +54,7 @@ const spanDay = new Intl.DateTimeFormat("es-CO", {
 /** «10 feb 2025» o «10–12 feb 2025»; el fin es exclusivo, así que se resta un instante. */
 export const formatSpan = (start: string, end: string) =>
   spanDay.formatRange(new Date(start), new Date(new Date(end).getTime() - 1));
+
+const longDay = new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", dateStyle: "long" });
+/** «14 de noviembre de 2026» a partir de «AAAA-MM-DD». */
+export const formatLongDay = (day: string) => longDay.format(new Date(`${day}T00:00:00Z`));

@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import {
   fetchEpisodes,
-  fetchManifest,
   fetchFrames,
   fetchHeat,
   fetchHeatCells,
@@ -27,6 +26,7 @@ import {
   formatDay,
   formatMoment,
   formatRange,
+  formatLongDay,
   formatSpan,
   localDay,
 } from "./dates";
@@ -43,8 +43,8 @@ import {
 
 const DAYS = 7;
 
-/** En el sitio estático: cuándo se generaron los datos publicados. */
-const updatedAt = ref("");
+/** En la demo estática: último día con datos, para decirle al visitante hasta dónde llegan. */
+const dataUntil = ref("");
 const SPEEDS = [1, 2, 4];
 const STEP_MS = 650;
 
@@ -294,11 +294,8 @@ async function boot() {
     heatSummary.value = await fetchHeat().catch(() => null);
     episodes.value = await fetchEpisodes().catch(() => []);
     if (STATIC_SITE) {
-      const generated = (await fetchManifest()).generated_at;
-      updatedAt.value = new Intl.DateTimeFormat("es-CO", {
-        timeZone: "America/Bogota",
-        dateStyle: "long",
-      }).format(new Date(generated));
+      const lastDay = variables.value.reduce((last, v) => (v.last_day > last ? v.last_day : last), "");
+      dataUntil.value = lastDay ? formatLongDay(lastDay) : "";
     }
     if (heatSummary.value?.periods.length) void loadHeat();
   } catch {
@@ -516,7 +513,7 @@ onBeforeUnmount(() => {
       </span>
     </p>
     <p class="credits">
-      <template v-if="updatedAt">Datos actualizados el {{ updatedAt }}. </template>
+      <template v-if="dataUntil">Demo con datos hasta el {{ dataUntil }}. </template>
       Datos del IDEAM y la CDMB en
       <a href="https://www.datos.gov.co" target="_blank" rel="noopener">datos.gov.co</a>. Mapa de
       <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, ©
